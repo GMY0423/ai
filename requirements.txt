@@ -1,0 +1,27 @@
+# AI梗王大师 - 项目依赖
+# 智能体创新应用比赛项目
+
+# Web框架
+flask>=2.3.0
+
+# 数据处理
+# （当前使用JSON存储，无额外依赖）
+
+# 爬虫相关（可选，扩展时安装）
+# requests>=2.31.0
+# beautifulsoup4>=4.12.0
+# lxml>=4.9.0
+
+# 定时任务（可选，扩展时安装）
+# apscheduler>=3.10.0
+
+# 大模型API（可选，接入真实LLM时安装）
+# openai>=1.0.0
+
+# 向量检索（可选，升级向量库时安装）
+# faiss-cpu>=1.7.0
+# sentence-transformers>=2.2.0
+
+# 开发工具
+# pytest>=7.4.0
+# python-dotenv>=1.0.0

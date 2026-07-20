@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI梗王大师 - 多工具协同智能体</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 0 5px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon {
+            font-size: 1.4rem;
+        }
+
+        /* 搜索区 */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 快捷场景标签 */
+        .scene-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .scene-tag {
+            padding: 6px 14px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scene-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .scene-tag.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* 加载动画 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 结果区 */
+        .result-section {
+            margin-bottom: 24px;
+        }
+
+        .result-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 梗解读 */
+        .meme-explanation {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .campus-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* 文案列表 */
+        .copy-list {
+            list-style: none;
+        }
+
+        .copy-item {
+            padding: 12px 16px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .copy-item:hover {
+            background: #f0f0f0;
+        }
+
+        .copy-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .copy-item .copy-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            color: #667eea;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .copy-item:hover .copy-btn {
+            opacity: 1;
+        }
+
+        /* 表情包网格 */
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .emoji-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* 视频卡片 */
+        .video-card {
+            background: #000;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0.8;
+        }
+
+        .video-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.2rem;
+        }
+
+        /* 执行轨迹 */
+        .trace-log {
+            background: #1a1a2e;
+            color: #eee;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-line;
+        }
+
+        .trace-log .success {
+            color: #4ade80;
+        }
+
+        .trace-log .step {
+            color: #60a5fa;
+        }
+
+        /* 推荐区 */
+        .recommend-list {
+            list-style: none;
+        }
+
+        .recommend-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommend-item:hover {
+            background: #f5f5f5;
+        }
+
+        .recommend-item .rank {
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .recommend-item.campus .rank {
+            background: #ff6b6b;
+        }
+
+        .recommend-item .text {
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        /* 统计信息 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .stat-item .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* 隐藏 */
+        .hidden {
+            display: none;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🤖 AI梗王大师</h1>
+            <p class="subtitle">
+                <span class="badge">🏫 哈工程校园梗库</span>
+                <span class="badge">🌐 全网热梗库</span>
+                <span class="badge">🔧 多工具协同</span>
+                <span class="badge">🛡️ 双重安全审核</span>
+            </p>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧主区域 -->
+            <div class="left-panel">
+                <!-- 搜索区 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">🔍</span>
+                        输入热词，一键生成全套素材
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="search-input" 
+                               placeholder="输入你想查的梗，比如：军工操场、早八、哈基米..." 
+                               onkeypress="handleKeyPress(event)">
+                        <button class="search-btn" id="searchBtn" onclick="searchMeme()">
+                            生成
+                        </button>
+                    </div>
+
+                    <div class="scene-tags">
+                        <span class="scene-tag active" data-scene="moments">朋友圈</span>
+                        <span class="scene-tag" data-scene="dorm">宿舍群</span>
+                        <span class="scene-tag" data-scene="class">班级群</span>
+                        <span class="scene-tag" data-scene="promotion">社团宣传</span>
+                    </div>
+                </div>
+
+                <!-- 加载中 -->
+                <div class="card hidden" id="loadingCard">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>智能体正在多工具协同工作中...</p>
+                        <p style="font-size: 0.85rem; color: #999; margin-top: 8px;">
+                            检索知识库 → 梗解读 → 文案生成 → 表情包生成 → 短视频生成
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 结果区 -->
+                <div class="card hidden" id="resultCard">
+                    <div class="card-title">
+                        <span class="icon">✨</span>
+                        生成结果
+                        <span id="campusBadge" class="campus-badge hidden">校园专属</span>
+                    </div>
+
+                    <!-- 梗解读 -->
+                    <div class="result-section" id="explanationSection">
+                        <div class="section-label">📖 梗源科普</div>
+                        <div class="meme-explanation" id="explanationText"></div>
+                    </div>
+
+                    <!-- 场景文案 -->
+                    <div class="result-section" id="copywritingSection">
+                        <div class="section-label">✍️ 场景文案 <span id="sceneLabel"></span></div>
+                        <ul class="copy-list" id="copyList"></ul>
+                    </div>
+
+                    <!-- 表情包 -->
+                    <div class="result-section" id="emojiSection">
+                        <div class="section-label">😆 定制表情包</div>
+                        <div class="emoji-grid" id="emojiGrid"></div>
+                    </div>
+
+                    <!-- 短视频 -->
+                    <div class="result-section" id="videoSection">
+                        <div class="section-label">🎬 科普短视频</div>
+                        <div class="video-card">
+                            <div class="video-content">
+                                <div class="play-btn">▶</div>
+                                <div id="videoTitle">科普短视频</div>
+                                <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 4px;">15秒</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 执行轨迹 -->
+                <div class="card hidden" id="traceCard">
+                    <div class="card-title">
+                        <span class="icon">📊</span>
+                        智能体执行轨迹（多工具调度过程）
+                    </div>
+                    <div class="trace-log" id="traceLog"></div>
+                </div>
+            </div>
+
+            <!-- 右侧边栏 -->
+            <div class="right-panel">
+                <!-- 数据库统计 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">📊</span>
+                        数据库统计
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="number" id="campusCount">35</div>
+                            <div class="label">校园梗</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="number" id="internetCount">30</div>
+                            <div class="label">全网梗</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 热门推荐 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">🔥</span>
+                        热门梗推荐
+                    </div>
+                    <ul class="recommend-list" id="recommendList">
+                        <!-- 动态填充 -->
+                    </ul>
+                </div>
+
+                <!-- 分类浏览 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">📂</span>
+                        校园梗分类
+                    </div>
+                    <div class="scene-tags">
+                        <span class="scene-tag">专业梗</span>
+                        <span class="scene-tag">校园地标</span>
+                        <span class="scene-tag">院系趣事</span>
+                        <span class="scene-tag">食堂段子</span>
+                        <span class="scene-tag">作息段子</span>
+                        <span class="scene-tag">校园日常</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>AI梗王大师 · 哈尔滨工程大学 · 智能体创新应用比赛作品</p>
+            <p style="margin-top: 4px; font-size: 0.8rem;">多工具协同AI智能体 | 双库检索 | 双重安全审核</p>
+        </div>
+    </div>
+
+    <script>
+        let currentScene = 'moments';
+
+        // 场景标签切换
+        document.querySelectorAll('.scene-tag[data-scene]').forEach(tag => {
+            tag.addEventListener('click', function() {
+                document.querySelectorAll('.scene-tag[data-scene]').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentScene = this.dataset.scene;
+            });
+        });
+
+        // 回车搜索
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchMeme();
+            }
+        }
+
+        // 搜索主函数
+        async function searchMeme() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                alert('请输入要查询的热词');
+                return;
+            }
+
+            // 显示加载
+            document.getElementById('loadingCard').classList.remove('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('traceCard').classList.add('hidden');
+            document.getElementById('searchBtn').disabled = true;
+
+            try {
+                // 调用API
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: keyword,
+                        scene: currentScene
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderResults(data);
+                } else {
+                    alert('生成失败: ' + data.message);
+                }
+            } catch (e) {
+                // 演示模式：使用模拟数据
+                renderDemoResults(keyword);
+            }
+
+            // 隐藏加载
+            document.getElementById('loadingCard').classList.add('hidden');
+            document.getElementById('searchBtn').disabled = false;
+        }
+
+        // 渲染结果
+        function renderResults(data) {
+            const results = data.results || {};
+            
+            // 校园专属标记
+            if (results.search_info && results.search_info.has_campus_match) {
+                document.getElementById('campusBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('campusBadge').classList.add('hidden');
+            }
+
+            // 解读
+            if (results.explanation) {
+                document.getElementById('explanationSection').classList.remove('hidden');
+                document.getElementById('explanationText').textContent = results.explanation;
+            }
+
+            // 文案
+            if (results.copywriting) {
+                document.getElementById('copywritingSection').classList.remove('hidden');
+                const sceneNames = { moments: '朋友圈', dorm: '宿舍群', class: '班级群', promotion: '社团宣传' };
+                document.getElementById('sceneLabel').textContent = '（' + (sceneNames[results.copywriting.scene] || '') + '）';
+                
+                const copyList = document.getElementById('copyList');
+                copyList.innerHTML = '';
+                results.copywriting.copies.forEach(copy => {
+                    const li = document.createElement('li');
+                    li.className = 'copy-item';
+                    li.innerHTML = copy + '<span class="copy-btn">复制</span>';
+                    li.onclick = () => {
+                        navigator.clipboard.writeText(copy);
+                        alert('已复制到剪贴板');
+                    };
+                    copyList.appendChild(li);
+                });
+            }
+
+            // 表情包
+            if (results.emojis && results.emojis.length > 0) {
+                document.getElementById('emojiSection').classList.remove('hidden');
+                const emojiGrid = document.getElementById('emojiGrid');
+                emojiGrid.innerHTML = '';
+                results.emojis.forEach(emoji => {
+                    const div = document.createElement('div');
+                    div.className = 'emoji-item';
+                    div.textContent = emoji.text || emoji.description;
+                    emojiGrid.appendChild(div);
+                });
+            }
+
+            // 视频
+            if (results.video) {
+                document.getElementById('videoSection').classList.remove('hidden');
+                document.getElementById('videoTitle').textContent = results.video.title || '科普短视频';
+            }
+
+            // 执行轨迹
+            if (data.execution_trace) {
+                document.getElementById('traceCard').classList.remove('hidden');
+                document.getElementById('traceLog').innerHTML = formatTrace(data.execution_trace);
+            }
+
+            document.getElementById('resultCard').classList.remove('hidden');
+        }
+
+        // 格式化执行轨迹
+        function formatTrace(trace) {
+            return trace
+                .replace(/✅/g, '<span class="success">✅</span>')
+                .replace(/❌/g, '<span style="color:#f87171">❌</span>')
+                .replace(/执行步骤\d+:/g, '<span class="step">$&</span>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // 演示模式结果
+        function renderDemoResults(keyword) {
+            const demoData = {
+                success: true,
+                results: {
+                    explanation: `【${keyword}】\n━━━━━━━━━━━━━━\n📌 来源：网络热梗\n\n💡 意思是：\n这是一个演示用的梗解读。实际使用时会从双库中检索并生成专业解读内容。\n\n🎯 适用场景：日常聊天、朋友圈、宿舍群`,
+                    copywriting: {
+                        scene: currentScene,
+                        copies: [
+                            `今日份知识点：${keyword}🤔\n#今日份梗知识`,
+                            `原来「${keyword}」是这个意思！\n今天也是5G冲浪的一天🏄‍♀️`,
+                            `谁懂啊，${keyword}真的太上头了😂`
+                        ]
+                    },
+                    emojis: [
+                        { text: keyword, description: '表情包1' },
+                        { text: `太${keyword}了`, description: '表情包2' }
+                    ],
+                    video: {
+                        title: `【${keyword}】是什么梗？15秒带你看懂`
+                    },
+                    search_info: {
+                        has_campus_match: false
+                    }
+                },
+                execution_trace: `
+━━━ AI梗王大师 执行轨迹 ━━━
+查询: ${keyword}
+计划: 为「${keyword}」生成完整素材包
+总耗时: 0.5秒
+
+执行步骤:
+
+  1. [✅] 从双库检索相关梗
+     工具: meme_search
+     结果: 找到0条校园梗，3条全网梗
+     耗时: 0.05秒
+
+  2. [✅] 生成梗的通俗解读
+     工具: meme_explain
+     结果: 解读生成成功
+     耗时: 0.1秒
+
+  3. [✅] 生成场景文案
+     工具: copywriting_generate
+     结果: 生成了3条文案
+     耗时: 0.08秒
+
+  4. [✅] 生成定制表情包
+     工具: emoji_generate
+     结果: 生成了2张表情包
+     耗时: 0.12秒
+
+  5. [✅] 生成科普短视频
+     工具: video_generate
+     结果: 短视频生成完成
+     耗时: 0.15秒
+
+━━━ 执行完成 ━━━`
+            };
+            renderResults(demoData);
+        }
+
+        // 加载推荐
+        function loadRecommendations() {
+            const recommends = [
+                { text: '军工操场', campus: true },
+                { text: '三海一核', campus: true },
+                { text: '早八', campus: true },
+                { text: '哈基米', campus: false },
+                { text: '显眼包', campus: false },
+                { text: '搭子', campus: false }
+            ];
+
+            const list = document.getElementById('recommendList');
+            list.innerHTML = '';
+            
+            recommends.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'recommend-item' + (item.campus ? ' campus' : '');
+                li.innerHTML = `
+                    <span class="rank">${index + 1}</span>
+                    <span class="text">${item.text}</span>
+                `;
+                li.onclick = () => {
+                    document.getElementById('searchInput').value = item.text;
+                    searchMeme();
+                };
+                list.appendChild(li);
+            });
+        }
+
+        // 初始化
+        loadRecommendations();
+    </script>
+</body>
+</html>
